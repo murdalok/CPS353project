@@ -19,7 +19,13 @@ public class ReadResult {
         return new ReadResult(StorageStatus.FAILURE, null, message);
     }
 
-    public StorageStatus getStatus() { return status; }
-    public IntegerData getData() { return data; }
-    public String getMessage() { return message; }
+    public StorageStatus getStatus() {
+        return status;
+    }
+    public IntegerData getData() {
+        return data;
+    }
+    public String getMessage() {
+        return message;
+    }
 }
