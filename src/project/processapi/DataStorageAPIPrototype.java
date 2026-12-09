@@ -33,10 +33,10 @@ public class DataStorageAPIPrototype {
             }
         };
 
-        IntegerData integerData = storage.read(input);
+        ReadResult readResult = storage.read(input);
 
         IntegerData result = new IntegerDataset(List.of(2, 29, 97));
 
-        storage.write(output, result, delimiter);
+        WriteResult writeResult = storage.write(output, result, delimiter);
     }
 }

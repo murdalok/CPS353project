@@ -5,25 +5,23 @@ import project.networkapi.InputSource;
 import project.networkapi.OutputDestination;
 import project.processapi.DataStorageAPI;
 import project.processapi.IntegerData;
+import project.processapi.ReadResult;
+import project.processapi.WriteResult;
 
 public class InMemoryDataStorage implements DataStorageAPI {
 
     @Override
-    public IntegerData read(InputSource input) {
-
+    public ReadResult read(InputSource input) {
         InMemoryInputSource source = (InMemoryInputSource) input;
-
-        return new InMemoryIntegerData(source.getInput());
+        return ReadResult.success(new InMemoryIntegerData(source.getInput()));
     }
 
     @Override
-    public void write(OutputDestination output, IntegerData data, Delimiter delimiter) {
-
-        InMemoryOutputDestination destination =
-                (InMemoryOutputDestination) output;
-
+    public WriteResult write(OutputDestination output, IntegerData data, Delimiter delimiter) {
+        InMemoryOutputDestination destination = (InMemoryOutputDestination) output;
         for (int number : data.getIntegers()) {
             destination.getOutput().add(Integer.toString(number));
         }
+        return WriteResult.success();
     }
 }

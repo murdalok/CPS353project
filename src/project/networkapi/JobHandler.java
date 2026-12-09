@@ -3,7 +3,9 @@ package project.networkapi;
 import project.conceptualapi.ComputationAPI;
 import project.processapi.DataStorageAPI;
 import project.processapi.IntegerData;
-import java.io.UncheckedIOException;
+import project.processapi.ReadResult;
+import project.processapi.StorageStatus;
+import project.processapi.WriteResult;
 import java.util.Objects;
 
 public class JobHandler implements ComputeEngineAPI {
@@ -23,22 +25,27 @@ public class JobHandler implements ComputeEngineAPI {
         if (outputDestination == null) {
             return new ComputeJobResponse(JobResponseCode.INVALID, "outputDestination can not be null");
         }
-        //Null delimiter is treated as default
+        // Null delimiter is treated as default
+        Delimiter effectiveDelimiter = (delimiter == null) ? new ResultDelimiter() : delimiter;
 
         try {
-            IntegerData input = this.storage.read(inputSource);
+            ReadResult readResult = this.storage.read(inputSource);
+            if (readResult == null || readResult.getStatus() != StorageStatus.SUCCESS) {
+                String reason = (readResult == null) ? "no result returned" : readResult.getMessage();
+                return new ComputeJobResponse(JobResponseCode.FAILURE, "Read failed: " + reason);
+            }
 
-            IntegerData result = this.computation.compute(input);
+            IntegerData result = this.computation.compute(readResult.getData());
 
-            this.storage.write(outputDestination, result, delimiter);
+            WriteResult writeResult = this.storage.write(outputDestination, result, effectiveDelimiter);
+            if (writeResult == null || writeResult.getStatus() != StorageStatus.SUCCESS) {
+                String reason = (writeResult == null) ? "no result returned" : writeResult.getMessage();
+                return new ComputeJobResponse(JobResponseCode.FAILURE, "Write failed: " + reason);
+            }
 
             return new ComputeJobResponse(JobResponseCode.SUCCESS, "Job completed successfully");
-        } catch (UncheckedIOException e) {
-            return new ComputeJobResponse(JobResponseCode.FAILURE, "File operation failed: " + e.getMessage());
         } catch (IllegalArgumentException e) {
             return new ComputeJobResponse(JobResponseCode.FAILURE, "Invalid input: " + e.getMessage());
-        } catch (ArithmeticException e) {
-            return new ComputeJobResponse(JobResponseCode.FAILURE, "Computation failed: " + e.getMessage());
         } catch (RuntimeException e) {
             return new ComputeJobResponse(JobResponseCode.FAILURE, "An unexpected error occurred while processing the job");
         }
