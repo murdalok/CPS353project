@@ -15,52 +15,61 @@ import java.util.Objects;
 public class DataStorage implements DataStorageAPI {
 
     @Override
-    public IntegerData read(InputSource input) {
+    public ReadResult read(InputSource input) {
         try {
-            Path path = Objects.requireNonNull(input.getPath(), "input can not be null");
-
+            if (input == null || input.getPath() == null) {
+                return ReadResult.failure("input can not be null");
+            }
+            Path path = input.getPath();
             if (!Files.isRegularFile(path)) {
-                throw new IllegalArgumentException("Input is not an existing file: " + path);
+                return ReadResult.failure("Input is not an existing file: " + path);
             }
             if (!Files.isReadable(path)) {
-                throw new IllegalArgumentException("Input file is not readable: " + path);
+                return ReadResult.failure("Input file is not readable: " + path);
             }
 
-            List<String> lines = Files.readAllLines(path);
             List<Integer> integers = new ArrayList<>();
-
-
-            for (String line : lines) {
-                integers.add(Integer.parseInt(line.trim()));
+            for (String line : Files.readAllLines(path)) {
+                String trimmed = line.trim();
+                if (!trimmed.isEmpty()) {
+                    integers.add(Integer.parseInt(trimmed));
+                }
             }
+            return ReadResult.success(new IntegerDataset(integers));
 
-            return new IntegerDataset(integers);
-
+        } catch (NumberFormatException e) {
+            return ReadResult.failure("Input file contains a non-integer value: " + e.getMessage());
         } catch (IOException e) {
-            throw new UncheckedIOException("Failed to read file", e);
+            return ReadResult.failure("Failed to read file: " + e.getMessage());
+        } catch (RuntimeException e) {
+            return ReadResult.failure("Unexpected error while reading: " + e.getMessage());
         }
     }
 
     @Override
-    public void write(OutputDestination output, IntegerData data, Delimiter delimiter) {
-        Objects.requireNonNull(output, "output can not be null");
-        Path path = Objects.requireNonNull(output.getPath(), "output path can not be null");
-        Objects.requireNonNull(data, "data must not be null");
-        Objects.requireNonNull(delimiter, "delimiter must not be null");
-
-        List<String> results = new ArrayList<>();
-
-        for (int number : data.getIntegers()) {
-            results.add(Integer.toString(number));
-        }
-
-        String content = String.join(delimiter.getDelimiter(), results);
-
+    public WriteResult write(OutputDestination output, IntegerData data, Delimiter delimiter) {
         try {
-            Files.writeString(output.getPath(), content);
-        } catch (IOException e) {
-            throw new UncheckedIOException("Failed to write to file", e);
-        }
+            if (output == null || output.getPath() == null) {
+                return WriteResult.failure("output can not be null");
+            }
+            if (data == null || data.getIntegers() == null) {
+                return WriteResult.failure("data can not be null");
+            }
+            if (delimiter == null || delimiter.getDelimiter() == null) {
+                return WriteResult.failure("delimiter can not be null");
+            }
 
+            List<String> results = new ArrayList<>();
+            for (int number : data.getIntegers()) {
+                results.add(Integer.toString(number));
+            }
+            Files.writeString(output.getPath(), String.join(delimiter.getDelimiter(), results));
+            return WriteResult.success();
+
+        } catch (IOException e) {
+            return WriteResult.failure("Failed to write to file: " + e.getMessage());
+        } catch (RuntimeException e) {
+            return WriteResult.failure("Unexpected error while writing: " + e.getMessage());
+        }
     }
 }
