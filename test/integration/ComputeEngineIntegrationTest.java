@@ -5,6 +5,7 @@ import project.conceptualapi.ComputationHandler;
 import project.networkapi.Delimiter;
 import project.networkapi.JobHandler;
 import project.networkapi.JobResponse;
+import project.networkapi.MultiThreadedJobHandler;
 import project.networkapi.ResultDelimiter;
 import java.util.List;
 
@@ -53,6 +54,36 @@ public class ComputeEngineIntegrationTest {
         JobResponse response = jobHandler.submitJobRequest(input, output, new ResultDelimiter());
 
         assertNotNull(response);
+        assertFalse(response.getResponseCode().success());
+        assertTrue(output.getOutput().isEmpty(), "No partial output should be written");
+    }
+
+    @Test
+    public void testMultiThreadedComputeEngine() {
+        InMemoryDataStorage storage = new InMemoryDataStorage();
+        ComputationHandler computation = new ComputationHandler();
+        MultiThreadedJobHandler jobHandler = new MultiThreadedJobHandler(storage, computation);
+
+        InMemoryInputSource input = new InMemoryInputSource(List.of(1, 10, 25));
+        InMemoryOutputDestination output = new InMemoryOutputDestination();
+
+        JobResponse response = jobHandler.submitJobRequest(input, output, new ResultDelimiter());
+
+        assertTrue(response.getResponseCode().success());
+        assertEquals(List.of("2", "29", "97"), output.getOutput());
+    }
+
+    @Test
+    public void testMultiThreadedComputationExceptionBecomesFailureResponse() {
+        InMemoryDataStorage storage = new InMemoryDataStorage();
+        ComputationHandler computation = new ComputationHandler();
+        MultiThreadedJobHandler jobHandler = new MultiThreadedJobHandler(storage, computation);
+
+        InMemoryInputSource input = new InMemoryInputSource(List.of(1, 0, 25));
+        InMemoryOutputDestination output = new InMemoryOutputDestination();
+
+        JobResponse response = jobHandler.submitJobRequest(input, output, new ResultDelimiter());
+
         assertFalse(response.getResponseCode().success());
         assertTrue(output.getOutput().isEmpty(), "No partial output should be written");
     }

@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 
 import project.conceptualapi.ComputationHandler;
 import project.networkapi.ComputeEngineAPI;
-import project.networkapi.JobHandler;
+import project.networkapi.MultiThreadedJobHandler;
 import project.processapi.DataStorage;
 
 public class TestMultiUser {
@@ -29,7 +29,7 @@ public class TestMultiUser {
 		//TODO 2: create an instance of the implementation of your @NetworkAPI; this is the component
 		// that the user will make requests to
 		// Store it in the 'coordinator' instance variable
-		coordinator = new JobHandler(new DataStorage(), new ComputationHandler());
+		coordinator = new MultiThreadedJobHandler(new DataStorage(), new ComputationHandler());
 	}
 
 	@Test
