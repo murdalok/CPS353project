@@ -48,3 +48,19 @@ It splits the input into one task per number and runs them on a fixed thread poo
 Results are collected from the futures in input order, so the output is exactly the
 same as the single-threaded `JobHandler`. Both handlers share their validation,
 read/write and error-handling logic through `AbstractJobHandler`.
+
+## Running the System
+
+The system runs as 3 separate programs. Start them in this order :
+
+1. **Data store server**: `project.processapi.DataStoreServer` (port 50052)
+2. **Compute engine server**: `project.networkapi.ComputeEngineServer` (port 50051)
+3. **Client**: `project.client.ComputeEngineClient`
+
+The client will ask:
+- whether to read numbers from a file (`f`) or type them in (`t`)
+- the output file path
+- an optional delimiter (press Enter for the default `;`)
+
+It then prints whether the job succeeded or failed. Input files should have one
+number per line.
