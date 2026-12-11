@@ -36,3 +36,15 @@ system. The computation engine contains a job handler and computation
 handler.
 
 ![System Diagram](docs/systemdiagram.png)
+
+## Multi-threading
+
+`MultiThreadedJobHandler` is a multi-threaded implementation of `ComputeEngineAPI`.
+It splits the input into one task per number and runs them on a fixed thread pool
+(`Executors.newFixedThreadPool`).
+
+**Thread limit: 4 threads** (`MultiThreadedJobHandler.MAX_THREADS`).
+
+Results are collected from the futures in input order, so the output is exactly the
+same as the single-threaded `JobHandler`. Both handlers share their validation,
+read/write and error-handling logic through `AbstractJobHandler`.
