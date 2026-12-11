@@ -1,34 +1,65 @@
+plugins {
+	id 'com.google.protobuf' version '0.9.4'           // NEW: turns .proto files into Java
+}
+
 apply plugin: 'java'
 apply plugin: 'eclipse'
 
-eclipse.project.name = 'FillThisIn' 
+eclipse.project.name = 'FillThisIn'
+
+def grpcVersion = '1.64.0'                            // NEW
+def protobufVersion = '3.25.3'                        // NEW
 
 sourceSets {
 	main {
-	  java {
-		srcDirs = ['src']
-	  }
+		java {
+			srcDir 'src'                                  // CHANGED: was srcDirs = ['src']
+		}
+		proto {
+			srcDir 'proto'                                // NEW: where the .proto files live
+		}
 	}
 	test {
-	  java {
-	     srcDirs = ['test']
-	  }
-	 }
+		java {
+			srcDirs = ['test']
+		}
+	}
 }
 
 repositories {
-    mavenCentral()
+	mavenCentral()
 }
 
 dependencies {
-    testImplementation('org.junit.jupiter:junit-jupiter:5.10.2')
+	testImplementation('org.junit.jupiter:junit-jupiter:5.10.2')
 	testImplementation('org.mockito:mockito-core:5.10.0')
 	implementation('com.google.code.gson:gson:2.13.1')
 	testImplementation('fr.inria.gforge.spoon:spoon-core:10.4.2')
+	implementation "io.grpc:grpc-netty-shaded:${grpcVersion}"
+	implementation "io.grpc:grpc-protobuf:${grpcVersion}"
+	implementation "io.grpc:grpc-stub:${grpcVersion}"
+	implementation "com.google.protobuf:protobuf-java:${protobufVersion}"
+	compileOnly 'org.apache.tomcat:annotations-api:6.0.53'
+}
+
+protobuf {
+	protoc {
+		artifact = "com.google.protobuf:protoc:${protobufVersion}"
+	}
+	plugins {
+		grpc {
+			artifact = "io.grpc:protoc-gen-grpc-java:${grpcVersion}"
+		}
+	}
+	generateProtoTasks {
+		all()*.plugins {
+			grpc {}
+		}
+	}
 }
 
 test {
-    useJUnitPlatform()
+	useJUnitPlatform()
 
 	filter {
 		//excludeTestsMatching("*TestComputationAPI")

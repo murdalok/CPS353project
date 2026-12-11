@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package datastorage;
+
+option java_multiple_files = true;
+option java_package = "project.grpc.datastorage";
+
+// Compute engine server <-> data store server
+service DataStorageService {
+  rpc Read (ReadRequest) returns (ReadReply);
+  rpc Write (WriteRequest) returns (WriteReply);
+}
+
+message ReadRequest {
+  string file_path = 1;
+}
+
+message ReadReply {
+  bool success = 1;
+  repeated int32 numbers = 2;
+  string message = 3;
+}
+
+message WriteRequest {
+  string file_path = 1;
+  repeated int32 numbers = 2;
+  string delimiter = 3;
+}
+
+message WriteReply {
+  bool success = 1;
+  string message = 2;
+}
