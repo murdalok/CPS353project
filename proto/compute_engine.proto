@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package computeengine;
+
+option java_multiple_files = true;
+option java_package = "project.grpc.computeengine";
+
+// Client (user) <-> compute engine server
+service ComputeEngineService {
+  rpc SubmitJob (JobRequest) returns (JobReply);
+}
+
+message JobRequest {
+  // a file to read, or typed-in numbers
+  string input_file = 1;
+  repeated int32 numbers = 2;
+
+  string output_file = 3;
+  // Leave empty to use the default delimiter
+  string delimiter = 4;
+}
+
+message JobReply {
+  bool success = 1;
+  string message = 2;
+}
